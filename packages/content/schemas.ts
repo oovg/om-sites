@@ -1,5 +1,5 @@
 /**
- * Zod schema per entry type, from `$OUTER_MIND/schemas.md` (schema_version 3).
+ * Zod schema per entry type, from `$OUTER_MIND/schemas.md` (schema_version 4).
  * Defaults are applied here, so every site sees the same normalised entry.
  */
 import { z } from 'zod'
@@ -32,6 +32,8 @@ export const schemas = {
     type: z.literal('notebook'),
     framework: z.boolean().default(false),
     sections: slugList,
+    /** HTML notebook: the page's file name inside notebooks/<notebook>/html/. */
+    html: z.string().optional(),
   }),
   section: z.object({ ...base, type: z.literal('section'), notebook: slugRef }),
   concept: z.object({

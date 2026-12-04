@@ -152,6 +152,8 @@ Research notebooks explain OM's current thinking on core concepts. There are two
 
 **Shared header on every page:** "The Open Machine" → hub; a **Frameworks** group, then a **Notebooks** group (working notebooks, perhaps under a "More" menu once there are many), each listing notebooks by title, with the current one marked; a link to the glossary. It collapses to a menu on narrow screens.
 
+**HTML notebooks.** A notebook entry with `html: <page>` is shown as that page, from `public/notebooks/<notebook>/html/`, exactly as written, with only the shared header added (its CSS in `<head>`, the header at the top of `<body>`) and a `<base href="/<notebook>/">` so the page's relative links resolve. Its other files are served beside it at `/<notebook>/<path>` (dev: `notebookFilesMiddleware`; build: `copyNotebookFiles`). Never restyle, rewrite or wrap these pages. Code: `packages/content/htmlnotebooks.ts`, `sites/notebooks/src/lib/integration.ts`; the built-in IES page uses the same header insertion, and an HTML notebook from the outer mind with the same slug replaces it.
+
 **Pages:**
 - `/`: index. Frameworks first (title, summary), then working notebooks, then a link to the glossary.
 - `/<notebook>`: one long page, in the notebook layout as built:

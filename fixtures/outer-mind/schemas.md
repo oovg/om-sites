@@ -1,4 +1,4 @@
-schema_version: 3
+schema_version: 4
 
 # Entry types
 
@@ -14,7 +14,7 @@ Each type comes from one folder in the inner mind. The airlock passes that as `r
 
 | Inner-mind folder | `route.type` | Entry type | Path in `public/` |
 |---|---|---|---|
-| `02-research/<Notebook>/<Notebook>.md` | `notebook` | `notebook` | `notebooks/<notebook>/index.md` |
+| `02-research/<Notebook>/<Notebook>.md` | `notebook` | `notebook` | `notebooks/<notebook>/index.md` (+ `notebooks/<notebook>/html/` for an HTML notebook) |
 | `02-research/<Notebook>/<other>.md` | `notebook-section` | `section` | `notebooks/<notebook>/<section>.md` |
 | `03-concepts/` | `concept` | `concept` | `concepts/<slug>.md` |
 | `04-projects/<Project> index.md` | `project` | `project` | `projects/<slug>.md` |
@@ -44,7 +44,7 @@ Every entry also appears on the wiki.
 
 | Type | Shown on | Extra fields |
 |---|---|---|
-| `notebook` | notebooks site | `framework` (`true` = a framework: stable, shown first; otherwise a working notebook), `sections` (section slugs in reading order). Body = the notebook's main text, verbatim |
+| `notebook` | notebooks site | `framework` (`true` = a framework: stable, shown first; otherwise a working notebook), `sections` (section slugs in reading order), `html` (for an HTML notebook: the page's file name inside `html/`, e.g. `index.html`). Body = the notebook's main text, verbatim |
 | `section` | notebooks site (inside its notebook) | `notebook` (notebook slug). Body = verbatim |
 | `concept` | wiki glossary, notebooks glossary | `aliases`, `related` (concept slugs), `sources` (entry slugs it appears in). Body = the concept in OM's words, verbatim |
 | `project` | hub | `status` (`proposed`, `active`, `paused`, `done`). Body = the public version the airlock built, verbatim: description, then optional `## Outputs` (links) and `## Updates` (dated lines) |
@@ -63,6 +63,8 @@ A notebook is one folder in the inner mind: a main note (the notebook's opening 
 - `sections` lists published sections in the order the main note links them, followed by any others alphabetically.
 - `framework: true` marks a stable framework. The notebooks site shows frameworks first (primary) and working notebooks after (secondary). Changing the flag changes the notebook's standing, and nothing else.
 - Concepts are linked from notebooks with `[[concept-slug|text]]` and resolve to the glossary.
+
+**HTML notebooks.** A notebook folder in the inner mind can hold an HTML page and the files it uses instead of (or as well as) section notes. Those files are kept exactly as they are in `public/notebooks/<notebook>/html/`, with their paths, and the notebook entry names the page in `html`. The notebooks site then shows that page as the notebook, with only the shared header (site label and navigation between notebooks) added at the top; its own files resolve beside it. `html/` is the only place in `public/`, apart from `assets/`, that holds files other than entries.
 
 ## Pages and slots
 

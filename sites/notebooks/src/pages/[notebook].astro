@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import ConceptList from '../components/ConceptList.astro'
-import { notebookList } from '@om/content'
+import { notebookList, notebookPageHtml } from '@om/content'
 import Header from '../components/Header.astro'
 import { bespokePages, bespokeParts } from '../bespoke'
 import { conceptsUsed, demote, md, names, om, sectionsOf } from '../lib/nb'
@@ -13,7 +13,11 @@ export function getStaticPaths() {
 }
 const o = om()
 const nb = notebookList(o).find((n) => n.slug === Astro.params.notebook)!
-const bespoke = bespokePages[nb.slug] ? bespokeParts(bespokePages[nb.slug]) : undefined
+// An HTML notebook from the outer mind wins over a built-in page of the same name.
+const page = notebookPageHtml(o, nb)
+const bespoke = page
+  ? bespokeParts(page, { selfHostFonts: false, base: `/${nb.slug}/` })
+  : bespokePages[nb.slug] ? bespokeParts(bespokePages[nb.slug]) : undefined
 const sections = sectionsOf(nb, o)
 const used = conceptsUsed(nb, o)
 ---

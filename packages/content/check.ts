@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assetRefs } from './assets.ts'
 import { shopFiles } from './editions.ts'
+import { notebookHtmlDir, safePagePath } from './htmlnotebooks.ts'
 import { type Entry, entriesOf, type Issue, loadOuterMind, type OuterMind } from './load.ts'
 import { wikilinkTargets } from './links.ts'
 import { splitSections } from './markdown.ts'
@@ -139,6 +140,10 @@ export function runChecks(om: OuterMind): Issue[] {
       }
       case 'notebook': {
         const folder = e.file.split('/')[1]
+        if (d.html !== undefined) {
+          if (!safePagePath(d.html)) err(e, 'html', `"${d.html}" must be a file name inside notebooks/${folder}/html/`)
+          else if (!existsSync(join(notebookHtmlDir(om, e as Entry<'notebook'>), d.html))) err(e, 'html', `notebooks/${folder}/html/${d.html} does not exist`)
+        }
         for (const s of d.sections) {
           const sec = get(s)
           if (sec?.type !== 'section' || sec.file.split('/')[1] !== folder) {

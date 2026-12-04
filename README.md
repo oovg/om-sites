@@ -25,6 +25,7 @@ sites/hub, mediashop, notebooks, wiki    each site (Astro)
 packages/content                         the only code that reads the outer mind: schemas, loading, links, shop files, checks
 packages/ui/tokens.css                   fonts, colours, type scale, spacing for every site: most design changes start here
 packages/content/templates               the PDF, EPUB and cover templates pnpm media uses
+packages/content/htmlnotebooks.ts        HTML notebooks: pages from the outer mind shown with the shared header
 media-files/                             shop files made by pnpm media: committed, so any build can use them
 fixtures/outer-mind                      placeholder content covering every kind of entry, for design work
 scripts/media.ts                         pnpm media
