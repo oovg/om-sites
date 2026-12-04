@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative, sep } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { outerMindPath } from './config.ts'
+import { isNotebookHtmlFile } from './htmlnotebooks.ts'
 import { type EntryType, type Fields, schemas } from './schemas.ts'
 
 export interface Issue {
@@ -89,7 +90,8 @@ export function loadOuterMind(): OuterMind {
   const assetsDir = join(publicDir, 'assets')
   if (!existsSync(publicDir)) throw new Error(`No public/ folder in OUTER_MIND (${root}).`)
 
-  const files = walk(publicDir).filter((f) => !f.startsWith(assetsDir + sep))
+  // assets/ and HTML notebooks' html/ folders hold files, not entries.
+  const files = walk(publicDir).filter((f) => !f.startsWith(assetsDir + sep) && !isNotebookHtmlFile(relative(publicDir, f).split(sep).join('/')))
   const schemasFile = join(root, 'schemas.md')
   const key = [root, ...[...files, schemasFile].map((f) => (existsSync(f) ? `${f}:${statSync(f).mtimeMs}` : f))].join('|')
   if (cache?.key === key) return cache.value

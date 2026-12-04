@@ -108,3 +108,9 @@ Non-obvious choices, and differences from the old sites, with the reason for eac
 - **Download names**: every offered format is served as `/media/<slug>/<slug>.<ext>`, supplied or generated. A supplied cover keeps its asset URL; a generated one is `/media/<slug>/cover.png`.
 - **`pnpm check`**: a missing cover or format is an error ("run pnpm media"); a stale generated file is a warning, and the build ships the old file until `pnpm media` runs.
 - The fixture's generated files go to `fixtures/media-files/` (`OM_MEDIA_FILES`), so `pnpm media:fixture` never touches the real `media-files/`.
+
+## HTML notebooks (2026-12-04)
+
+- A notebook folder in the inner mind can hold an HTML page and its files; the main note carries `publish`, `title`, `summary`, `framework`. The airlock copies every non-note file as is (images re-encoded to strip metadata), checks text files for private terms, paths and keys, and flags anything the page loads from other sites. A leading `notebook-` on the folder name is dropped from the address.
+- Outer mind (schema 4): `public/notebooks/<notebook>/index.md` with `html: <page>`, and the files in `public/notebooks/<notebook>/html/`, placed by `om land`. The loader skips `html/` folders; `pnpm check` checks the page exists.
+- The notebooks site shows the page as written plus the shared header and a `<base href="/<notebook>/">`. Unlike the built-in IES page, Google Fonts links are left alone: the page is the author's, not rebuilt here.

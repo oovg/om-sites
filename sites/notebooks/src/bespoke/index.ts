@@ -16,12 +16,25 @@ export const bespokePages: Record<string, string> = {
 /** Variables the header CSS uses that a bespoke page may not define. */
 const HEADER_VARS = ":root{--font-mono:'IBM Plex Mono',monospace;--wide-col:1100px;}"
 
-/** The page split around the point where the header goes, with fonts and header CSS in place. */
-export function bespokeParts(html: string): { before: string; after: string } {
-  const page = html
-    .replace(/<link[^>]+fonts\.googleapis\.com[^>]*>\s*/g, '')
-    .replace(/<link[^>]+fonts\.gstatic\.com[^>]*>\s*/g, '')
-    .replace('</head>', `<style>${fontsCss}\n${HEADER_VARS}\n${headerCss}</style>\n</head>`)
+/**
+ * The page split around the point where the header goes, with fonts and header CSS in place.
+ * Built-in pages (IES) also swap Google Fonts for self-hosted copies. Pages from the outer mind
+ * (HTML notebooks) are otherwise left exactly as written, plus a <base> so their relative links
+ * resolve beside them at /<notebook>/.
+ */
+export function bespokeParts(html: string, opts: { selfHostFonts?: boolean; base?: string } = { selfHostFonts: true }): { before: string; after: string } {
+  let page = html
+  if (opts.selfHostFonts) {
+    page = page
+      .replace(/<link[^>]+fonts\.googleapis\.com[^>]*>\s*/g, '')
+      .replace(/<link[^>]+fonts\.gstatic\.com[^>]*>\s*/g, '')
+  }
+  const style = `<style>${fontsCss}\n${HEADER_VARS}\n${headerCss}</style>\n`
+  page = /<\/head>/i.test(page) ? page.replace(/<\/head>/i, `${style}</head>`) : style + page
+  if (opts.base && !/<base\s/i.test(page)) {
+    const tag = `<base href="${opts.base}">`
+    page = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (m) => `${m}${tag}`) : tag + page
+  }
   const m = page.match(/<body[^>]*>/)
   if (!m || m.index === undefined) return { before: page, after: '' }
   const at = m.index + m[0].length
