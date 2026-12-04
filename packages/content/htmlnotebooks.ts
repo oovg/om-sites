@@ -6,6 +6,18 @@
 import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, normalize, relative, sep } from 'node:path'
 import { mediaType } from './assets.ts'
+
+/** Web file types, so the dev server sends stylesheets and scripts as such (browsers refuse them otherwise). */
+const WEB_TYPES: Record<string, string> = {
+  html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
+  js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', json: 'application/json',
+  map: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', woff: 'font/woff',
+  woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm',
+  mp3: 'audio/mpeg', wav: 'audio/wav', pdf: 'application/pdf', txt: 'text/plain; charset=utf-8',
+  xml: 'application/xml', csv: 'text/csv; charset=utf-8', wasm: 'application/wasm',
+}
+const webType = (file: string) => WEB_TYPES[file.split('.').pop()?.toLowerCase() ?? ''] ?? mediaType(file)
 import type { Entry, OuterMind } from './load.ts'
 import { entriesOf } from './load.ts'
 
@@ -67,7 +79,7 @@ export function notebookFilesMiddleware(load: () => OuterMind) {
     const dir = notebookHtmlDir(om, nb)
     const file = normalize(join(dir, m[2]))
     if (!file.startsWith(dir + sep) || !existsSync(file) || statSync(file).isDirectory()) return next()
-    res.setHeader('Content-Type', mediaType(file))
+    res.setHeader('Content-Type', webType(file))
     createReadStream(file).pipe(res)
   }
 }
